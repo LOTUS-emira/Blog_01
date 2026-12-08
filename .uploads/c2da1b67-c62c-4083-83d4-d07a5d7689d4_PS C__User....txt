@@ -1,0 +1,163 @@
+PS C:\Users\16200\Desktop> curl.exe -4 -vI https://xinblog-5o2.pages.dev
+* Host xinblog-5o2.pages.dev:443 was resolved.
+* IPv6: (none)
+* IPv4: 172.66.47.89, 172.66.44.167
+*   Trying 172.66.47.89:443...
+*   Trying 172.66.44.167:443...
+* schannel: disabled automatic use of client certificate
+* ALPN: curl offers http/1.1
+* ALPN: server accepted http/1.1
+* Established connection to xinblog-5o2.pages.dev (172.66.47.89 port 443) from 10.208.217.141 port 65225
+* using HTTP/1.x
+> HEAD / HTTP/1.1
+> Host: xinblog-5o2.pages.dev
+> User-Agent: curl/8.22.0
+> Accept: */*
+>
+* Request completely sent off
+* schannel: remote party requests renegotiation
+* schannel: renegotiating SSL/TLS connection
+* schannel: SSL/TLS connection renegotiated
+* schannel: server close notification received (close_notify)
+< HTTP/1.1 200 OK
+HTTP/1.1 200 OK
+< Date: Tue, 08 Dec 2026 06:06:54 GMT
+Date: Tue, 08 Dec 2026 06:06:54 GMT
+< Content-Type: text/html; charset=utf-8
+Content-Type: text/html; charset=utf-8
+< Connection: close
+Connection: close
+< Access-Control-Allow-Origin: *
+Access-Control-Allow-Origin: *
+< Cache-Control: public, max-age=0, must-revalidate
+Cache-Control: public, max-age=0, must-revalidate
+< referrer-policy: strict-origin-when-cross-origin
+referrer-policy: strict-origin-when-cross-origin
+< x-content-type-options: nosniff
+x-content-type-options: nosniff
+< Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=ms5XyndPsgAlAX%2Fk4xYI9jtoHrBgaqoybTQGzOv2CH0zMfcrnlU%2BRJo%2BxH2DwZiBEqXjIYMxLzlM6dAUg0Y49R5GUN74rjzPiZa1ZtFq4le%2BzfBdgpCmbYuNaoGCMJq7b0wPjQ8HDEg%3D"}]}
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=ms5XyndPsgAlAX%2Fk4xYI9jtoHrBgaqoybTQGzOv2CH0zMfcrnlU%2BRJo%2BxH2DwZiBEqXjIYMxLzlM6dAUg0Y49R5GUN74rjzPiZa1ZtFq4le%2BzfBdgpCmbYuNaoGCMJq7b0wPjQ8HDEg%3D"}]}
+< Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+< Server: cloudflare
+Server: cloudflare
+< CF-RAY: a669963599b24fe9-SEA
+CF-RAY: a669963599b24fe9-SEA
+< alt-svc: h3=":443"; ma=86400
+alt-svc: h3=":443"; ma=86400
+<
+
+* shutting down connection #0
+PS C:\Users\16200\Desktop> curl.exe -4 -vI https://www.cloudflare.com
+* Host www.cloudflare.com:443 was resolved.
+* IPv6: (none)
+* IPv4: 104.16.124.96, 104.16.123.96
+*   Trying 104.16.124.96:443...
+*   Trying 104.16.123.96:443...
+* schannel: disabled automatic use of client certificate
+* ALPN: curl offers http/1.1
+* ALPN: server accepted http/1.1
+* Established connection to www.cloudflare.com (104.16.124.96 port 443) from 10.208.217.141 port 65246
+* using HTTP/1.x
+> HEAD / HTTP/1.1
+> Host: www.cloudflare.com
+> User-Agent: curl/8.22.0
+> Accept: */*
+>
+* Request completely sent off
+* schannel: remote party requests renegotiation
+* schannel: renegotiating SSL/TLS connection
+* schannel: SSL/TLS connection renegotiated
+< HTTP/1.1 200 OK
+HTTP/1.1 200 OK
+< Date: Tue, 08 Dec 2026 06:06:55 GMT
+Date: Tue, 08 Dec 2026 06:06:55 GMT
+< Content-Type: text/html; charset=utf-8
+Content-Type: text/html; charset=utf-8
+< Connection: keep-alive
+Connection: keep-alive
+< Link: <https://www.cloudflare.com/.well-known/api-catalog>; rel="api-catalog", <https://www.cloudflare.com/.well-known/agents.json>; rel="service-desc", <https://www.cloudflare.com/.well-known/webmcp.json>; rel="service-desc", <https://www.cloudflare.com/openapi.json>; rel="service-desc", <https://www.cloudflare.com/llms.txt>; rel="service-doc", <https://www.cloudflare.com/sitemap.xml>; rel="sitemap", </fonts/Kunst%20Grotesk%20Regular.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/Kunst%20Grotesk%20Medium.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, <https://ot.www.cloudflare.com>; rel=preconnect; crossorigin, <https://imagedelivery.net>; rel=preconnect; crossorigin, </static/hero-poster.avif>; rel=preload; as=image; type="image/avif"; fetchpriority=high
+Link: <https://www.cloudflare.com/.well-known/api-catalog>; rel="api-catalog", <https://www.cloudflare.com/.well-known/agents.json>; rel="service-desc", <https://www.cloudflare.com/.well-known/webmcp.json>; rel="service-desc", <https://www.cloudflare.com/openapi.json>; rel="service-desc", <https://www.cloudflare.com/llms.txt>; rel="service-doc", <https://www.cloudflare.com/sitemap.xml>; rel="sitemap", </fonts/Kunst%20Grotesk%20Regular.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </fonts/Kunst%20Grotesk%20Medium.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, <https://ot.www.cloudflare.com>; rel=preconnect; crossorigin, <https://imagedelivery.net>; rel=preconnect; crossorigin, </static/hero-poster.avif>; rel=preload; as=image; type="image/avif"; fetchpriority=high
+< Cache-Control: no-store
+Cache-Control: no-store
+< Vary: accept-encoding
+Vary: accept-encoding
+< Strict-Transport-Security: max-age=31536000; includeSubDomains
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+< Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com https://static-staging.cloudflareinsights.com https://challenges.cloudflare.com https://*.onetrust.com https://cdn.cookielaw.org https://ot.www.cloudflare.com https://www.googletagmanager.com https://tagmanager.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://adservice.google.com https://cdn.bizible.com https://js.adsrvr.org https://*.marketo.net https://platform.twitter.com https://static.ads-twitter.com https://scripts.demandbase.com https://tag.demandbase.com https://*.6sc.co https://*.qualified.com https://snap.licdn.com https://bat.bing.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.doubleclick.net https://www.googleadservices.com https://translate.googleapis.com https://cdn.bizible.com https://js.adsrvr.org https://*.marketo.net https://ads-twitter.com https://analytics.twitter.com https://*.twimg.com https://api.demandbase.com https://scripts.demandbase.com https://tag.demandbase.com https://tag-logger.demandbase.com https://api.company-target.com https://*.6sc.co https://epsilon.6sense.com https://*.qualified.com https://*.ads.linkedin.com https://www.linkedin.com https://bat.bing.com https: wss://*.qualified.com wss://*.registrar.cloudflare.com; frame-src https://*.adsrvr.org https://*.cloudflare.com https://*.videodelivery.net https://*.cloudflarestream.com https://www.googletagmanager.com https://*.qualified.com https://td.doubleclick.net https://bid.g.doubleclick.net https://9309168.fls.doubleclick.net https://9973066.fls.doubleclick.net https://s.company-target.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self' blob:; child-src 'self' blob:; upgrade-insecure-requests
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com https://static-staging.cloudflareinsights.com https://challenges.cloudflare.com https://*.onetrust.com https://cdn.cookielaw.org https://ot.www.cloudflare.com https://www.googletagmanager.com https://tagmanager.google.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://adservice.google.com https://cdn.bizible.com https://js.adsrvr.org https://*.marketo.net https://platform.twitter.com https://static.ads-twitter.com https://scripts.demandbase.com https://tag.demandbase.com https://*.6sc.co https://*.qualified.com https://snap.licdn.com https://bat.bing.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.doubleclick.net https://www.googleadservices.com https://translate.googleapis.com https://cdn.bizible.com https://js.adsrvr.org https://*.marketo.net https://ads-twitter.com https://analytics.twitter.com https://*.twimg.com https://api.demandbase.com https://scripts.demandbase.com https://tag.demandbase.com https://tag-logger.demandbase.com https://api.company-target.com https://*.6sc.co https://epsilon.6sense.com https://*.qualified.com https://*.ads.linkedin.com https://www.linkedin.com https://bat.bing.com https: wss://*.qualified.com wss://*.registrar.cloudflare.com; frame-src https://*.adsrvr.org https://*.cloudflare.com https://*.videodelivery.net https://*.cloudflarestream.com https://www.googletagmanager.com https://*.qualified.com https://td.doubleclick.net https://bid.g.doubleclick.net https://9309168.fls.doubleclick.net https://9973066.fls.doubleclick.net https://s.company-target.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; worker-src 'self' blob:; child-src 'self' blob:; upgrade-insecure-requests
+< Cross-Origin-Opener-Policy: unsafe-none
+Cross-Origin-Opener-Policy: unsafe-none
+< Cross-Origin-Resource-Policy: cross-origin
+Cross-Origin-Resource-Policy: cross-origin
+< Permissions-Policy: geolocation=(), camera=(), microphone=()
+Permissions-Policy: geolocation=(), camera=(), microphone=()
+< Referrer-Policy: strict-origin-when-cross-origin
+Referrer-Policy: strict-origin-when-cross-origin
+< X-Content-Type-Options: nosniff
+X-Content-Type-Options: nosniff
+< X-Frame-Options: SAMEORIGIN
+X-Frame-Options: SAMEORIGIN
+< X-Served-By: marketing-site
+X-Served-By: marketing-site
+< X-XSS-Protection: 1; mode=block
+X-XSS-Protection: 1; mode=block
+< x-RM: GW
+x-RM: GW
+< Set-Cookie: _ga=GA1.1.e7df980c-01b7-4e14-84ed-6713ee7067b7; Expires=Sat, 08 Jan 2028 06:06:55 GMT; Path=/
+Set-Cookie: _ga=GA1.1.e7df980c-01b7-4e14-84ed-6713ee7067b7; Expires=Sat, 08 Jan 2028 06:06:55 GMT; Path=/
+< Set-Cookie: cfz_google-analytics_v4={"nzcr_ga4":{"v":"e7df980c-01b7-4e14-84ed-6713ee7067b7","e":1830924415846}}; Expires=Sat Jan 08 2028 06:06:55 GMT+0000 (Coordinated Universal Time); HttpOnly; SameSite=Lax; Path=/; Secure
+Set-Cookie: cfz_google-analytics_v4={"nzcr_ga4":{"v":"e7df980c-01b7-4e14-84ed-6713ee7067b7","e":1830924415846}}; Expires=Sat Jan 08 2028 06:06:55 GMT+0000 (Coordinated Universal Time); HttpOnly; SameSite=Lax; Path=/; Secure
+< Set-Cookie: cfz_adobe={"MsVJ_ecid":{"v":"CiY2Mzc1NDczNDU0MDc0NzM5Nzg1MDY3ODEzNDgyNDA1OTIyNjk2OFIOCKPHjKKlNCoDVkE2MALwAaPHjKKlNA==","e":1830838015950}}; Expires=Fri Jan 07 2028 06:06:55 GMT+0000 (Coordinated Universal Time); HttpOnly; SameSite=Lax; Path=/; Secure
+Set-Cookie: cfz_adobe={"MsVJ_ecid":{"v":"CiY2Mzc1NDczNDU0MDc0NzM5Nzg1MDY3ODEzNDgyNDA1OTIyNjk2OFIOCKPHjKKlNCoDVkE2MALwAaPHjKKlNA==","e":1830838015950}}; Expires=Fri Jan 07 2028 06:06:55 GMT+0000 (Coordinated Universal Time); HttpOnly; SameSite=Lax; Path=/; Secure
+< Set-Cookie: kndctr_8AD56F28618A50850A495FB6_AdobeOrg_identity=CiY2Mzc1NDczNDU0MDc0NzM5Nzg1MDY3ODEzNDgyNDA1OTIyNjk2OFIOCKPHjKKlNCoDVkE2MALwAaPHjKKlNA==; Expires=Fri, 07 Jan 2028 06:06:55 GMT; Path=/; Secure; SameSite=Lax
+Set-Cookie: kndctr_8AD56F28618A50850A495FB6_AdobeOrg_identity=CiY2Mzc1NDczNDU0MDc0NzM5Nzg1MDY3ODEzNDgyNDA1OTIyNjk2OFIOCKPHjKKlNCoDVkE2MALwAaPHjKKlNA==; Expires=Fri, 07 Jan 2028 06:06:55 GMT; Path=/; Secure; SameSite=Lax
+< set-cookie: __cf_bm=1ZL3ZYF_MQ0TUHUFSWqxndZukFiqyexGJOwn9JsI8nk-1796710015.833401-1.0.1.1-jcpG9yAX37wfPz.X7dvjOcaJjsUyUBoR6vNQi5N3b2Li4kr6xVzv9dLxC5Lr9Vh5dlxB4fdTeY87nL.HjacnAx58Fn7krlWbu9kzsceDJvW6kHpYyJ76QE6.HWaXq2fj41CmZCdD9da6sH_uPIeoSw; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=www.cloudflare.com; Expires=Tue, 08 Dec 2026 06:36:55 GMT
+set-cookie: __cf_bm=1ZL3ZYF_MQ0TUHUFSWqxndZukFiqyexGJOwn9JsI8nk-1796710015.833401-1.0.1.1-jcpG9yAX37wfPz.X7dvjOcaJjsUyUBoR6vNQi5N3b2Li4kr6xVzv9dLxC5Lr9Vh5dlxB4fdTeY87nL.HjacnAx58Fn7krlWbu9kzsceDJvW6kHpYyJ76QE6.HWaXq2fj41CmZCdD9da6sH_uPIeoSw; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=www.cloudflare.com; Expires=Tue, 08 Dec 2026 06:36:55 GMT
+< Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=yECw7SqodeEfgbu4ATpt%2F0KEcS93P0w%2B2SL2eSthUXRcK0fFK0Tw66n9I%2BjV56fVZXZlGXwV9JhgLMfHzdz9hkyOUr2sNMy0lB%2Fy9Jl%2Fh9Gl82tw3o1ZZPL7unNHa3BRSCnF3g%3D%3D"}]}
+Report-To: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=yECw7SqodeEfgbu4ATpt%2F0KEcS93P0w%2B2SL2eSthUXRcK0fFK0Tw66n9I%2BjV56fVZXZlGXwV9JhgLMfHzdz9hkyOUr2sNMy0lB%2Fy9Jl%2Fh9Gl82tw3o1ZZPL7unNHa3BRSCnF3g%3D%3D"}]}
+< Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+Nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+< Server: cloudflare
+Server: cloudflare
+< CF-RAY: a669963efc732eaf-LAX
+CF-RAY: a669963efc732eaf-LAX
+< alt-svc: h3=":443"; ma=86400
+alt-svc: h3=":443"; ma=86400
+<
+
+* Connection #0 to host www.cloudflare.com:443 left intact
+PS C:\Users\16200\Desktop> curl.exe -4 -vI https://www.baidu.com
+* Host www.baidu.com:443 was resolved.
+* IPv6: (none)
+* IPv4: 36.144.42.93, 36.144.42.114
+*   Trying 36.144.42.93:443...
+* schannel: disabled automatic use of client certificate
+* ALPN: curl offers http/1.1
+* ALPN: server accepted http/1.1
+* Established connection to www.baidu.com (36.144.42.93 port 443) from 10.208.217.141 port 65254
+* using HTTP/1.x
+> HEAD / HTTP/1.1
+> Host: www.baidu.com
+> User-Agent: curl/8.22.0
+> Accept: */*
+>
+* Request completely sent off
+< HTTP/1.1 200 OK
+HTTP/1.1 200 OK
+< Cache-Control: private, no-cache, no-store, proxy-revalidate, no-transform
+Cache-Control: private, no-cache, no-store, proxy-revalidate, no-transform
+< Content-Length: 0
+Content-Length: 0
+< Content-Type: text/html
+Content-Type: text/html
+< Pragma: no-cache
+Pragma: no-cache
+< Server: bfe
+Server: bfe
+< Date: Tue, 08 Dec 2026 06:06:58 GMT
+Date: Tue, 08 Dec 2026 06:06:58 GMT
+<
+
+* Connection #0 to host www.baidu.com:443 left intact
+PS C:\Users\16200\Desktop>
