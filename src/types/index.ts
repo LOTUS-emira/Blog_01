@@ -177,12 +177,28 @@ export interface Live2dConfig {
 
 export type MusicPlayMode = 'list' | 'single' | 'random';
 
+/** 自建曲目：上传到 R2 的音频或外部音频直链 */
+export interface MusicTrack {
+  /** 音频文件 ID（上传到 R2 时返回）；外链曲目为 0 */
+  audioId: number;
+  title: string;
+  artist: string;
+  album: string;
+  cover: string;
+  /** 播放地址：上传曲目为 /api/v1/audio/<id>，外链为完整 URL */
+  url: string;
+  /** 时长（秒），未知时填 0，由播放器自动读取 */
+  duration: number;
+}
+
 export interface MusicPlayerConfig {
   enabled: boolean;
   /** 音乐 API 地址，用于拉取网易云歌单/音频/歌词 */
   apiUrl: string;
   /** 网易云歌单 ID */
   playlistId: string;
+  /** 自建曲目（上传音频 / 外部链接），会排在网易云歌单之前播放 */
+  tracks: MusicTrack[];
   /** 默认音量 0-1 */
   volume: number;
   /** 播放模式：列表循环 / 单曲循环 / 随机 */

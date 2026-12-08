@@ -2297,6 +2297,145 @@ async function updateAdminMedia(request, env, user) {
   return jsonResponse(0, { id, url: `/api/v1/media/${id}`, size }, '替换成功');
 }
 
+// ---------- 音频文件（R2 对象存储） ----------
+const MAX_AUDIO_SIZE = 50 * 1024 * 1024; // 单文件 50MB
+
+function audioExt(name, mimeType) {
+  const matched = /\.([a-z0-9]{2,5})$/i.exec(String(name || ''));
+  if (matched) return `.${matched[1].toLowerCase()}`;
+  const map = {
+    'audio/mpeg': '.mp3',
+    'audio/mp3': '.mp3',
+    'audio/mp4': '.m4a',
+    'audio/x-m4a': '.m4a',
+    'audio/aac': '.aac',
+    'audio/wav': '.wav',
+    'audio/x-wav': '.wav',
+    'audio/ogg': '.ogg',
+    'audio/flac': '.flac',
+    'audio/webm': '.webm',
+  };
+  return map[mimeType] || '.mp3';
+}
+
+async function uploadAudio(request, env, user) {
+  if (!env.MEDIA_BUCKET) return jsonResponse(500, null, '未绑定 R2 存储（MEDIA_BUCKET）');
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return jsonResponse(400, null, '上传数据格式错误');
+  }
+
+  const file = form.get('file');
+  if (!file || typeof file === 'string') return jsonResponse(400, null, '缺少音频文件');
+  if (!file.size) return jsonResponse(400, null, '音频文件为空');
+  if (file.size > MAX_AUDIO_SIZE) return jsonResponse(413, null, '音频文件超过 50MB 限制');
+
+  const mimeType = String(file.type || 'audio/mpeg');
+  if (!mimeType.startsWith('audio/')) return jsonResponse(400, null, '仅支持音频文件');
+
+  const title = String(form.get('title') || file.name || '未命名音频').slice(0, 200);
+  const artist = String(form.get('artist') || '').slice(0, 200);
+  const album = String(form.get('album') || '').slice(0, 200);
+  const cover = String(form.get('cover') || '').slice(0, 1000);
+  const duration = Math.max(0, Number(form.get('duration') || 0) || 0);
+
+  const key = `audio/${Date.now()}-${crypto.randomUUID()}${audioExt(file.name, mimeType)}`;
+  const buffer = await file.arrayBuffer();
+  await env.MEDIA_BUCKET.put(key, buffer, { httpMetadata: { contentType: mimeType } });
+
+  const result = await env.DB_MEDIA.prepare(
+    'INSERT INTO audio_tracks (title, artist, album, cover, r2_key, mime_type, size, duration, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  )
+    .bind(title, artist, album, cover, key, mimeType, file.size, duration, now())
+    .run();
+
+  const id = result.meta ? result.meta.last_row_id : null;
+  return jsonResponse(
+    0,
+    { id, url: `/api/v1/audio/${id}`, size: file.size, title, artist, album, cover, duration },
+    '上传成功'
+  );
+}
+
+async function getAudio(request, env, id) {
+  if (!env.MEDIA_BUCKET) return new Response('R2 storage not bound', { status: 500 });
+
+  const row = await env.DB_MEDIA.prepare(
+    'SELECT id, r2_key, mime_type, size FROM audio_tracks WHERE id = ?'
+  )
+    .bind(id)
+    .first();
+  if (!row) return new Response('Not found', { status: 404 });
+
+  const total = Number(row.size || 0);
+  const rangeHeader = request.headers.get('range');
+  let offset = 0;
+  let length = total;
+  let partial = false;
+
+  if (rangeHeader && total > 0) {
+    const matched = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+    if (matched && (matched[1] || matched[2])) {
+      if (matched[1]) {
+        offset = parseInt(matched[1], 10);
+        const end = matched[2] ? parseInt(matched[2], 10) : total - 1;
+        length = Math.min(end - offset + 1, total - offset);
+      } else {
+        length = parseInt(matched[2], 10);
+        offset = Math.max(0, total - length);
+      }
+      if (!isFinite(offset) || !isFinite(length) || length <= 0 || offset < 0 || offset >= total) {
+        return new Response('Range Not Satisfiable', {
+          status: 416,
+          headers: { 'Content-Range': `bytes */${total}` },
+        });
+      }
+      partial = true;
+    }
+  }
+
+  const object = partial
+    ? await env.MEDIA_BUCKET.get(row.r2_key, { range: { offset, length } })
+    : await env.MEDIA_BUCKET.get(row.r2_key);
+  if (!object) return new Response('Not found', { status: 404 });
+
+  const headers = {
+    'Content-Type': row.mime_type || 'audio/mpeg',
+    'Accept-Ranges': 'bytes',
+    'Content-Length': String(length),
+    'Cache-Control': 'public, max-age=86400',
+  };
+  if (partial) headers['Content-Range'] = `bytes ${offset}-${offset + length - 1}/${total}`;
+
+  return new Response(request.method === 'HEAD' ? null : object.body, {
+    status: partial ? 206 : 200,
+    headers,
+  });
+}
+
+async function deleteAudio(request, env, user) {
+  const pathParts = new URL(request.url).pathname.split('/');
+  const audioId = parseInt(pathParts[pathParts.length - 1], 10);
+  if (!audioId) return jsonResponse(400, null, '音频 ID 无效');
+
+  const row = await env.DB_MEDIA.prepare('SELECT id, r2_key FROM audio_tracks WHERE id = ?')
+    .bind(audioId)
+    .first();
+  if (!row) return jsonResponse(404, null, '音频不存在');
+
+  if (env.MEDIA_BUCKET) {
+    try {
+      await env.MEDIA_BUCKET.delete(row.r2_key);
+    } catch {
+      // R2 删除失败不阻塞数据库清理
+    }
+  }
+  await env.DB_MEDIA.prepare('DELETE FROM audio_tracks WHERE id = ?').bind(audioId).run();
+  return jsonResponse(0, null, '删除成功');
+}
+
 async function listDatabases(request, env, user) {
   const bindings = [];
   if (env.DB_USERS) bindings.push({ binding: 'DB_USERS', name: 'myblog-users' });
@@ -8503,6 +8642,12 @@ export default {
         if (!mediaId) return jsonResponse(400, null, '媒体 ID 无效');
         return await getMedia(env, mediaId, request, ctx);
       }
+      // 音频流（支持 Range，便于拖动进度）
+      if ((method === 'GET' || method === 'HEAD') && path.startsWith('/api/v1/audio/')) {
+        const audioId = parseInt(path.replace('/api/v1/audio/', ''), 10);
+        if (!audioId) return jsonResponse(400, null, '音频 ID 无效');
+        return await getAudio(request, env, audioId);
+      }
       if (method === 'GET' && path.endsWith('/posts') && path.startsWith('/api/v1/tags/')) {
         return await listPostsByTag(env, path);
       }
@@ -8635,6 +8780,9 @@ export default {
       if (method === 'POST' && path.startsWith('/api/v1/admin/media/chunk/')) return await requireAdmin(request, env, uploadMediaChunk);
       if (method === 'POST' && path.startsWith('/api/v1/admin/media/finalize/')) return await requireAdmin(request, env, finalizeMediaUpload);
       if (method === 'DELETE' && path.match(/^\/api\/v1\/admin\/media\/\d+$/)) return await requireSuperAdmin(request, env, deleteMedia);
+      // 音频：管理员可上传，仅站主可删
+      if (method === 'POST' && path === '/api/v1/admin/audio') return await requireAdmin(request, env, uploadAudio);
+      if (method === 'DELETE' && path.match(/^\/api\/v1\/admin\/audio\/\d+$/)) return await requireSuperAdmin(request, env, deleteAudio);
 
       // 系统/数据库管理接口（仅站主）
       if (method === 'GET' && path === '/api/v1/admin/system/databases') return await requireSuperAdmin(request, env, listDatabases);

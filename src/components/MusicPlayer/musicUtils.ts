@@ -6,6 +6,7 @@ export const DEFAULT_MUSIC_CONFIG: MusicPlayerConfig = {
   enabled: false,
   apiUrl: 'https://api.xfyun.club',
   playlistId: '',
+  tracks: [],
   volume: 0.8,
   playMode: 'list',
   autoplay: true,
@@ -26,6 +27,8 @@ export interface Song {
   cover: string;
   url: string;
   duration: number;
+  /** 来源：网易云或本站自建曲目（自建曲目不请求网易云歌词接口） */
+  source?: 'netease' | 'local';
 }
 
 export interface LyricLine {

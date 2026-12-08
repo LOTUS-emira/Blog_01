@@ -216,28 +216,74 @@ export function useMusicPlayer(config?: Partial<MusicPlayerConfig>): MusicPlayer
         }
       }
 
-      if (ctxRef.current.config.showLyric) {
+      if (song.source === 'local') {
+        setLyrics([]);
+      } else if (ctxRef.current.config.showLyric) {
         void loadLyric(song.id);
       }
     },
     [loadLyric]
   );
 
-  // 加载歌单
+  // 把配置中的自建曲目转换为播放器歌曲结构
+  const buildLocalSongs = useCallback((cfg: MusicPlayerConfig): Song[] => {
+    return (cfg.tracks || [])
+      .filter((t) => t && t.url)
+      .map((t, index) => ({
+        id: t.audioId ? -t.audioId : -(index + 1),
+        name: t.title || '未命名音频',
+        artist: t.artist || '',
+        album: t.album || '',
+        cover: t.cover || '',
+        url: t.url,
+        duration: Number(t.duration) || 0,
+        source: 'local' as const,
+      }));
+  }, []);
+
+  // 加载歌单：自建曲目在前，网易云歌单在后
   const loadPlaylist = useCallback(async () => {
     const cfg = ctxRef.current.config;
+    const localSongs = buildLocalSongs(cfg);
+
+    const startWithSongs = (songs: Song[]) => {
+      setPlaylist(songs);
+      // 记忆播放：恢复上次歌曲与进度
+      const memory = cfg.memory ? loadMusicMemory() : null;
+      if (memory && memory.currentIndex !== undefined && memory.currentIndex >= 0 && memory.currentIndex < songs.length) {
+        if (memory.volume !== undefined) setVolume(memory.volume);
+        if (memory.playMode) setPlayMode(memory.playMode);
+        loadSong(memory.currentIndex, cfg.autoplay, songs);
+        if (audioRef.current && memory.currentTime) {
+          audioRef.current.currentTime = memory.currentTime;
+        }
+      } else {
+        // 默认加载第一首（是否自动播放由配置决定）
+        loadSong(0, cfg.autoplay, songs);
+      }
+    };
+
+    // 未配置网易云歌单：只播放自建曲目
     if (!cfg.playlistId.trim()) {
-      setPlaylist([]);
+      setLoading(false);
       setError('');
+      if (localSongs.length > 0) {
+        startWithSongs(localSongs);
+      } else {
+        setPlaylist([]);
+        setLyrics([]);
+        setCurrentIndex(-1);
+      }
       return;
     }
+
     setLoading(true);
     setError('');
     try {
       const res = await fetch(`${cfg.apiUrl}/musicAll/?playlistId=${encodeURIComponent(cfg.playlistId)}`);
       const data = await res.json();
       if (data.playlist && data.playlist.tracks) {
-        const songs: Song[] = data.playlist.tracks.map((track: Record<string, unknown>) => {
+        const remoteSongs: Song[] = data.playlist.tracks.map((track: Record<string, unknown>) => {
           const id = Number(track.id);
           const ar = (track.ar as { name?: string }[] | undefined) || [];
           const al = (track.al as { name?: string; picUrl?: string } | undefined) || {};
@@ -249,48 +295,41 @@ export function useMusicPlayer(config?: Partial<MusicPlayerConfig>): MusicPlayer
             cover: al.picUrl || '',
             url: `${cfg.apiUrl}/musicAll/?songId=${id}&mp3Url=mp3`,
             duration: Number(track.dt || 0) / 1000,
+            source: 'netease' as const,
           };
         });
-        setPlaylist(songs);
+        const songs = [...localSongs, ...remoteSongs];
         setLoading(false);
 
         if (songs.length > 0) {
-          // 记忆播放：歌单加载完成后恢复上次歌曲与进度
-          const memory = cfg.memory ? loadMusicMemory() : null;
-          if (memory && memory.currentIndex !== undefined && memory.currentIndex < songs.length) {
-            if (memory.volume !== undefined) {
-              setVolume(memory.volume);
-            }
-            if (memory.playMode) {
-              setPlayMode(memory.playMode);
-            }
-            loadSong(memory.currentIndex, cfg.autoplay, songs);
-            if (audioRef.current && memory.currentTime) {
-              audioRef.current.currentTime = memory.currentTime;
-            }
-          } else {
-            // 默认加载第一首（是否自动播放由配置决定；未开启时也正常显示歌曲信息）
-            loadSong(0, cfg.autoplay, songs);
-          }
+          startWithSongs(songs);
         } else {
+          setPlaylist([]);
           setError('歌单为空');
         }
       } else {
-        setPlaylist([]);
+        setPlaylist(localSongs);
         setLoading(false);
-        setError('歌单加载失败，请检查歌单 ID 或 API 地址');
+        setError(localSongs.length > 0 ? '' : '歌单加载失败，请检查歌单 ID 或 API 地址');
+        if (localSongs.length > 0) startWithSongs(localSongs);
       }
     } catch {
-      setPlaylist([]);
       setLoading(false);
-      setError('歌单加载失败，请检查网络连接');
+      if (localSongs.length > 0) {
+        setError('');
+        startWithSongs(localSongs);
+      } else {
+        setPlaylist([]);
+        setError('歌单加载失败，请检查网络连接');
+      }
     }
-  }, [loadSong]);
+  }, [buildLocalSongs, loadSong]);
 
-  // 歌单/API 变化时重新加载
+  // 歌单/自建曲目变化时重新加载
+  const tracksKey = JSON.stringify(effective.tracks || []);
   useEffect(() => {
     void loadPlaylist();
-  }, [loadPlaylist]);
+  }, [loadPlaylist, effective.playlistId, tracksKey]);
 
   // 音量同步
   useEffect(() => {

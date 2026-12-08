@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSiteStore } from '@/stores/siteStore';
 import { useSnackbar } from 'notistack';
 import { DEFAULT_MUSIC_CONFIG, isValidPlaylistId } from '@/components/MusicPlayer/musicUtils';
-import type { MusicPlayerConfig, MusicPlayMode } from '@/types';
+import type { MusicPlayerConfig, MusicPlayMode, MusicTrack } from '@/types';
 
-export type MusicTab = 'basic' | 'preview';
+export type MusicTab = 'basic' | 'tracks' | 'preview';
 
 export const tabList: { value: MusicTab; label: string }[] = [
   { value: 'basic', label: '基础设置' },
+  { value: 'tracks', label: '自定义歌曲' },
   { value: 'preview', label: '效果预览' },
 ];
 
@@ -36,6 +37,7 @@ export function useMusicEditor() {
   const [showInAdmin, setShowInAdmin] = useState(current.showInAdmin);
   const [showPage, setShowPage] = useState(current.showPage);
   const [imageProxy, setImageProxy] = useState(current.imageProxy ?? false);
+  const [tracks, setTracks] = useState<MusicTrack[]>(current.tracks ?? []);
   const [inputError, setInputError] = useState('');
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export function useMusicEditor() {
     setShowInAdmin(cfg.showInAdmin);
     setShowPage(cfg.showPage);
     setImageProxy(cfg.imageProxy ?? false);
+    setTracks(cfg.tracks ?? []);
   }, [site.config.music]);
 
   const isDirty = useMemo(() => {
@@ -66,15 +69,27 @@ export function useMusicEditor() {
       position !== cfg.position ||
       showInAdmin !== cfg.showInAdmin ||
       showPage !== cfg.showPage ||
-      imageProxy !== (cfg.imageProxy ?? false)
+      imageProxy !== (cfg.imageProxy ?? false) ||
+      JSON.stringify(tracks) !== JSON.stringify(cfg.tracks ?? [])
     );
-  }, [enabled, playlistId, volume, playMode, autoplay, showLyric, memory, position, showInAdmin, showPage, imageProxy, site.config.music]);
+  }, [enabled, playlistId, volume, playMode, autoplay, showLyric, memory, position, showInAdmin, showPage, imageProxy, tracks, site.config.music]);
 
   const buildConfig = (): MusicPlayerConfig => ({
     enabled,
     // API 地址写死使用默认服务，不提供修改入口
     apiUrl: DEFAULT_MUSIC_CONFIG.apiUrl,
     playlistId: playlistId.trim(),
+    tracks: tracks
+      .filter((t) => t.url && t.url.trim())
+      .map((t) => ({
+        audioId: Number(t.audioId) || 0,
+        title: (t.title || '未命名音频').trim(),
+        artist: (t.artist || '').trim(),
+        album: (t.album || '').trim(),
+        cover: (t.cover || '').trim(),
+        url: t.url.trim(),
+        duration: Math.max(0, Number(t.duration) || 0),
+      })),
     volume: Math.max(0, Math.min(1, Number(volume) || 0)),
     playMode,
     autoplay,
@@ -99,6 +114,7 @@ export function useMusicEditor() {
     setShowInAdmin(cfg.showInAdmin);
     setShowPage(cfg.showPage);
     setImageProxy(cfg.imageProxy ?? false);
+    setTracks([]);
   };
 
   const save = async () => {
@@ -149,6 +165,8 @@ export function useMusicEditor() {
     setShowPage,
     imageProxy,
     setImageProxy,
+    tracks,
+    setTracks,
     inputError,
     setInputError,
     buildConfig,
