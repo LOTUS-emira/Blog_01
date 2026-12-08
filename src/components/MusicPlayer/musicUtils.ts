@@ -6,6 +6,7 @@ export const DEFAULT_MUSIC_CONFIG: MusicPlayerConfig = {
   enabled: false,
   apiUrl: 'https://api.xfyun.club',
   playlistId: '',
+  customSongs: [],
   volume: 0.8,
   playMode: 'list',
   autoplay: true,
@@ -140,6 +141,67 @@ export function parsePlaylistId(input: string): string {
   if (pureNumberMatch) return pureNumberMatch[1];
 
   return trimmed;
+}
+
+/** 自定义单曲元数据（由 musicAll/?songId= 接口返回，无时长字段） */
+export interface CustomSongMeta {
+  id: number;
+  name: string;
+  artist: string;
+  album: string;
+  cover: string;
+  url: string;
+  duration: number;
+}
+
+/**
+ * 校验是否为纯数字歌曲 ID
+ */
+export function isValidSongId(id: string): boolean {
+  return /^\d{4,}$/.test(id.trim());
+}
+
+/**
+ * 智能解析网易云歌曲 ID（纯同步解析）：
+ * 支持：纯数字 / https://music.163.com/song?id=xxx / /song/xxx 路径 / 混合文本
+ */
+export function parseSongId(input: string): string {
+  const trimmed = input.trim();
+  if (!trimmed) return trimmed;
+  const url = extractUrlFromText(trimmed);
+  const target = url || trimmed;
+  const idParamMatch = target.match(/[?&]id=(\d+)/);
+  if (idParamMatch) return idParamMatch[1];
+  const pathMatch = target.match(/\/song\/(\d+)/);
+  if (pathMatch) return pathMatch[1];
+  const pure = target.match(/^(\d{4,})$/);
+  if (pure) return pure[1];
+  return trimmed;
+}
+
+/**
+ * 拉取单首网易云歌曲的元数据（封面/歌手/歌名）。
+ * 播放地址统一使用 302 跳转端点 musicAll/?songId=ID&mp3Url=mp3，
+ * 与歌单内歌曲保持一致，避免直接 URL 携带过期 token。
+ */
+export async function fetchCustomSongMeta(apiUrl: string, songId: string): Promise<CustomSongMeta | null> {
+  try {
+    const base = apiUrl.replace(/\/$/, '');
+    const res = await fetch(`${base}/musicAll/?songId=${encodeURIComponent(songId)}`);
+    const data = await res.json();
+    if (!data || !data.id) return null;
+    return {
+      id: Number(data.id),
+      name: String(data.name || '未知歌曲'),
+      artist: String(data.artistsname || '未知歌手'),
+      album: String(data.alname || ''),
+      cover: String(data.picurl || ''),
+      url: `${base}/musicAll/?songId=${data.id}&mp3Url=mp3`,
+      duration: 0,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function formatTime(seconds: number): string {

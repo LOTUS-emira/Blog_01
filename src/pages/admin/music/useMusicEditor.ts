@@ -4,10 +4,11 @@ import { useSnackbar } from 'notistack';
 import { DEFAULT_MUSIC_CONFIG, isValidPlaylistId } from '@/components/MusicPlayer/musicUtils';
 import type { MusicPlayerConfig, MusicPlayMode } from '@/types';
 
-export type MusicTab = 'basic' | 'preview';
+export type MusicTab = 'basic' | 'custom' | 'preview';
 
 export const tabList: { value: MusicTab; label: string }[] = [
   { value: 'basic', label: '基础设置' },
+  { value: 'custom', label: '自定义单曲' },
   { value: 'preview', label: '效果预览' },
 ];
 
@@ -36,6 +37,7 @@ export function useMusicEditor() {
   const [showInAdmin, setShowInAdmin] = useState(current.showInAdmin);
   const [showPage, setShowPage] = useState(current.showPage);
   const [imageProxy, setImageProxy] = useState(current.imageProxy ?? false);
+  const [customSongs, setCustomSongs] = useState<string[]>(current.customSongs || []);
   const [inputError, setInputError] = useState('');
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export function useMusicEditor() {
     setShowInAdmin(cfg.showInAdmin);
     setShowPage(cfg.showPage);
     setImageProxy(cfg.imageProxy ?? false);
+    setCustomSongs(cfg.customSongs || []);
   }, [site.config.music]);
 
   const isDirty = useMemo(() => {
@@ -66,9 +69,10 @@ export function useMusicEditor() {
       position !== cfg.position ||
       showInAdmin !== cfg.showInAdmin ||
       showPage !== cfg.showPage ||
-      imageProxy !== (cfg.imageProxy ?? false)
+      imageProxy !== (cfg.imageProxy ?? false) ||
+      customSongs.join(',') !== (cfg.customSongs || []).join(',')
     );
-  }, [enabled, playlistId, volume, playMode, autoplay, showLyric, memory, position, showInAdmin, showPage, imageProxy, site.config.music]);
+  }, [enabled, playlistId, volume, playMode, autoplay, showLyric, memory, position, showInAdmin, showPage, imageProxy, customSongs, site.config.music]);
 
   const buildConfig = (): MusicPlayerConfig => ({
     enabled,
@@ -84,7 +88,18 @@ export function useMusicEditor() {
     showInAdmin,
     showPage,
     imageProxy,
+    customSongs,
   });
+
+  const addCustomSong = (id: string) => {
+    const v = id.trim();
+    if (!v) return;
+    setCustomSongs((prev) => (prev.includes(v) ? prev : [...prev, v]));
+  };
+
+  const removeCustomSong = (id: string) => {
+    setCustomSongs((prev) => prev.filter((x) => x !== id));
+  };
 
   const resetToDefault = () => {
     const cfg = DEFAULT_MUSIC_CONFIG;
@@ -99,6 +114,7 @@ export function useMusicEditor() {
     setShowInAdmin(cfg.showInAdmin);
     setShowPage(cfg.showPage);
     setImageProxy(cfg.imageProxy ?? false);
+    setCustomSongs([]);
   };
 
   const save = async () => {
@@ -149,6 +165,9 @@ export function useMusicEditor() {
     setShowPage,
     imageProxy,
     setImageProxy,
+    customSongs,
+    addCustomSong,
+    removeCustomSong,
     inputError,
     setInputError,
     buildConfig,

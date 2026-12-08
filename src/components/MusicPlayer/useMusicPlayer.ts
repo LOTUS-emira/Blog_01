@@ -5,6 +5,7 @@ import {
   parseLyric,
   loadMusicMemory,
   saveMusicMemory,
+  fetchCustomSongMeta,
   type Song,
   type LyricLine,
 } from './musicUtils';
@@ -109,6 +110,12 @@ export function useMusicPlayer(config?: Partial<MusicPlayerConfig>): MusicPlayer
     const onLoadedMetadata = () => {
       const d = audio.duration;
       setDuration(isFinite(d) && d > 0 ? d : 0);
+      // 自定义单曲元数据不带时长，加载成功后回填到播放列表对应条目
+      const idx = ctxRef.current.currentIndex;
+      const songs = ctxRef.current.playlist;
+      if (idx >= 0 && songs[idx] && (!songs[idx].duration || songs[idx].duration === 0) && isFinite(d) && d > 0) {
+        setPlaylist((prev) => prev.map((s, i) => (i === idx ? { ...s, duration: d } : s)));
+      }
     };
     const onDurationChange = () => {
       const d = audio.duration;
@@ -223,74 +230,118 @@ export function useMusicPlayer(config?: Partial<MusicPlayerConfig>): MusicPlayer
     [loadLyric]
   );
 
-  // 加载歌单
+  // 拉取网易云歌单内的歌曲
+  const fetchPlaylistSongs = useCallback(async (cfg: MusicPlayerConfig): Promise<Song[]> => {
+    const res = await fetch(`${cfg.apiUrl}/musicAll/?playlistId=${encodeURIComponent(cfg.playlistId)}`);
+    const data = await res.json();
+    if (data.playlist && Array.isArray(data.playlist.tracks)) {
+      return data.playlist.tracks.map((track: Record<string, unknown>): Song => {
+        const id = Number(track.id);
+        const ar = (track.ar as { name?: string }[] | undefined) || [];
+        const al = (track.al as { name?: string; picUrl?: string } | undefined) || {};
+        return {
+          id,
+          name: String(track.name || '未知歌曲'),
+          artist: ar.map((a) => a.name || '').filter(Boolean).join(' / '),
+          album: al.name || '',
+          cover: al.picUrl || '',
+          url: `${cfg.apiUrl}/musicAll/?songId=${id}&mp3Url=mp3`,
+          duration: Number(track.dt || 0) / 1000,
+        };
+      });
+    }
+    return [];
+  }, []);
+
+  // 拉取自定义单曲（按 ID 逐个取元数据，去重保序）
+  const loadCustomSongs = useCallback(async (cfg: MusicPlayerConfig): Promise<Song[]> => {
+    const ids = (cfg.customSongs || []).map((s) => String(s).trim()).filter(Boolean);
+    if (ids.length === 0) return [];
+    const metas = await Promise.all(ids.map((id) => fetchCustomSongMeta(cfg.apiUrl, id)));
+    const songs: Song[] = [];
+    const seen = new Set<number>();
+    for (const meta of metas) {
+      if (!meta || seen.has(meta.id)) continue;
+      seen.add(meta.id);
+      songs.push({
+        id: meta.id,
+        name: meta.name,
+        artist: meta.artist,
+        album: meta.album,
+        cover: meta.cover,
+        url: meta.url,
+        duration: meta.duration,
+      });
+    }
+    return songs;
+  }, []);
+
+  // 加载歌单（自定义单曲 + 网易云歌单合并，自定义排在前面并按 id 去重）
   const loadPlaylist = useCallback(async () => {
     const cfg = ctxRef.current.config;
-    if (!cfg.playlistId.trim()) {
+    const hasPlaylist = !!cfg.playlistId.trim();
+    const hasCustom = (cfg.customSongs || []).some((s) => String(s).trim());
+    if (!hasPlaylist && !hasCustom) {
       setPlaylist([]);
       setError('');
+      setLoading(false);
       return;
     }
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`${cfg.apiUrl}/musicAll/?playlistId=${encodeURIComponent(cfg.playlistId)}`);
-      const data = await res.json();
-      if (data.playlist && data.playlist.tracks) {
-        const songs: Song[] = data.playlist.tracks.map((track: Record<string, unknown>) => {
-          const id = Number(track.id);
-          const ar = (track.ar as { name?: string }[] | undefined) || [];
-          const al = (track.al as { name?: string; picUrl?: string } | undefined) || {};
-          return {
-            id,
-            name: String(track.name || '未知歌曲'),
-            artist: ar.map((a) => a.name || '').filter(Boolean).join(' / '),
-            album: al.name || '',
-            cover: al.picUrl || '',
-            url: `${cfg.apiUrl}/musicAll/?songId=${id}&mp3Url=mp3`,
-            duration: Number(track.dt || 0) / 1000,
-          };
-        });
-        setPlaylist(songs);
-        setLoading(false);
+      const [customSongs, playlistSongs] = await Promise.all([
+        loadCustomSongs(cfg),
+        hasPlaylist ? fetchPlaylistSongs(cfg) : Promise.resolve([] as Song[]),
+      ]);
 
-        if (songs.length > 0) {
-          // 记忆播放：歌单加载完成后恢复上次歌曲与进度
-          const memory = cfg.memory ? loadMusicMemory() : null;
-          if (memory && memory.currentIndex !== undefined && memory.currentIndex < songs.length) {
-            if (memory.volume !== undefined) {
-              setVolume(memory.volume);
-            }
-            if (memory.playMode) {
-              setPlayMode(memory.playMode);
-            }
-            loadSong(memory.currentIndex, cfg.autoplay, songs);
-            if (audioRef.current && memory.currentTime) {
-              audioRef.current.currentTime = memory.currentTime;
-            }
-          } else {
-            // 默认加载第一首（是否自动播放由配置决定；未开启时也正常显示歌曲信息）
-            loadSong(0, cfg.autoplay, songs);
+      // 合并去重：自定义单曲优先
+      const seen = new Set<number>();
+      const merged: Song[] = [];
+      for (const s of [...customSongs, ...playlistSongs]) {
+        if (seen.has(s.id)) continue;
+        seen.add(s.id);
+        merged.push(s);
+      }
+
+      setPlaylist(merged);
+      setLoading(false);
+
+      if (merged.length > 0) {
+        // 记忆播放：恢复上次歌曲与进度
+        const memory = cfg.memory ? loadMusicMemory() : null;
+        if (memory && memory.currentIndex !== undefined && memory.currentIndex < merged.length) {
+          if (memory.volume !== undefined) {
+            setVolume(memory.volume);
+          }
+          if (memory.playMode) {
+            setPlayMode(memory.playMode);
+          }
+          loadSong(memory.currentIndex, cfg.autoplay, merged);
+          if (audioRef.current && memory.currentTime) {
+            audioRef.current.currentTime = memory.currentTime;
           }
         } else {
-          setError('歌单为空');
+          // 默认加载第一首（是否自动播放由配置决定；未开启时也正常显示歌曲信息）
+          loadSong(0, cfg.autoplay, merged);
         }
-      } else {
-        setPlaylist([]);
-        setLoading(false);
+      } else if (hasPlaylist) {
         setError('歌单加载失败，请检查歌单 ID 或 API 地址');
+      } else {
+        setError('歌单为空');
       }
     } catch {
       setPlaylist([]);
       setLoading(false);
       setError('歌单加载失败，请检查网络连接');
     }
-  }, [loadSong]);
+  }, [loadSong, loadCustomSongs, fetchPlaylistSongs]);
 
-  // 歌单/API 变化时重新加载
+  // 歌单 ID / 自定义单曲 / API 变化时重新加载
+  const playlistKey = `${effective.apiUrl}|${effective.playlistId}|${(effective.customSongs || []).map(String).join(',')}`;
   useEffect(() => {
     void loadPlaylist();
-  }, [loadPlaylist]);
+  }, [loadPlaylist, playlistKey]);
 
   // 音量同步
   useEffect(() => {
