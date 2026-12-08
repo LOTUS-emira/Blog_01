@@ -40,7 +40,7 @@ export function Footer() {
             </Typography>
           ) : null}
           <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'break-word', maxWidth: '100%' }}>
-            © {new Date().getFullYear()} {APP_VERSION} Powered by{' '}
+            {new Date().getFullYear()} {APP_VERSION} Powered by{' '}
             <Box
               component="a"
               href={SITE_HOMEPAGE_URL}
