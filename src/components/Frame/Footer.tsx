@@ -2,7 +2,7 @@ import { Box, Typography, Container, alpha, Fade, Divider } from '@mui/material'
 import { Link } from 'react-router-dom';
 import { useSiteStore } from '@/stores/siteStore';
 import { resolveSpacingConfig } from '@/utils/spacingConfig';
-import { APP_VERSION, SITE_NAME, SITE_HOMEPAGE_URL } from '@/config';
+import { APP_VERSION } from '@/config';
 
 export function Footer() {
   const { config } = useSiteStore();
@@ -40,12 +40,10 @@ export function Footer() {
             </Typography>
           ) : null}
           <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'break-word', maxWidth: '100%' }}>
-            {new Date().getFullYear()} {APP_VERSION} Powered by{' '}
+            © {new Date().getFullYear()} {APP_VERSION} Powered by{' '}
             <Box
-              component="a"
-              href={SITE_HOMEPAGE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              component={Link}
+              to="/"
               sx={{
                 color: (theme) => alpha(theme.palette.primary.main, 0.8),
                 textDecoration: 'none',
@@ -55,7 +53,7 @@ export function Footer() {
                 },
               }}
             >
-              {SITE_NAME}
+              lotus
             </Box>
           </Typography>
           <Divider sx={{ width: '100%', my: 1, opacity: 0.5 }} />
