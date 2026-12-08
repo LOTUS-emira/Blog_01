@@ -43,6 +43,8 @@ const Chat = lazy(() => import('@/pages/Chat').then((m) => ({ default: m.default
 const ChatRoom = lazy(() => import('@/pages/ChatRoom').then((m) => ({ default: m.default })));
 const Agent = lazy(() => import('@/pages/Agent').then((m) => ({ default: m.default })));
 const AgentChat = lazy(() => import('@/pages/AgentChat').then((m) => ({ default: m.default })));
+const SiteNav = lazy(() => import('@/pages/SiteNav').then((m) => ({ default: m.SiteNav })));
+const Templates = lazy(() => import('@/pages/Templates').then((m) => ({ default: m.Templates })));
 
 function SuspensePage({ children }: { children: React.ReactNode }) {
   return <Suspense fallback={<PageLoading />}>{children}</Suspense>;
@@ -168,6 +170,9 @@ export const router = createBrowserRouter([
       { path: 'friends', element: <SuspensePage><Friends /></SuspensePage> },
       { path: 'profile', element: <SuspensePage><Profile /></SuspensePage> },
       { path: 'music', element: <SuspensePage><MusicPage /></SuspensePage> },
+      { path: 'blog', element: <SuspensePage><Home /></SuspensePage> },
+      { path: 'nav', element: <SuspensePage><SiteNav /></SuspensePage> },
+      { path: 'templates', element: <SuspensePage><Templates /></SuspensePage> },
       { path: 'message-wall', element: <SuspensePage><MessageWall /></SuspensePage> },
       { path: 'chat', element: <SuspensePage><Chat /></SuspensePage> },
       { path: 'chat/:roomKey', element: <SuspensePage><ChatRoom /></SuspensePage> },

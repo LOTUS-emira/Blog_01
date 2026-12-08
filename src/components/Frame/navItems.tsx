@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import {
   AccountCircle,
+  Article,
   ChatBubble,
+  Description,
   Forum,
   Home,
   Info,
@@ -9,6 +11,7 @@ import {
   MusicNote,
   People,
   SmartToy,
+  TravelExplore,
 } from '@mui/icons-material';
 
 /**
@@ -30,6 +33,9 @@ export const builtinNavItems: BuiltinNavItem[] = [
   { id: 'nav-friends', title: '友链', path: '/friends', icon: <People fontSize="small" /> },
   { id: 'nav-about', title: '关于', path: '/about', icon: <Info fontSize="small" /> },
   { id: 'nav-profile', title: '个人中心', path: '/profile', icon: <AccountCircle fontSize="small" /> },
-  { id: 'nav-music', title: '音乐', path: '/music', icon: <MusicNote fontSize="small" /> },
+  { id: 'nav-music', title: '在线音乐', path: '/music', icon: <MusicNote fontSize="small" /> },
+  { id: 'nav-blog', title: 'Blog', path: '/blog', icon: <Article fontSize="small" /> },
+  { id: 'nav-site-nav', title: '网点导航', path: '/nav', icon: <TravelExplore fontSize="small" /> },
+  { id: 'nav-templates', title: '文档模板', path: '/templates', icon: <Description fontSize="small" /> },
   { id: 'nav-agent', title: 'AI 助手', path: '/agent', icon: <SmartToy fontSize="small" /> },
 ];

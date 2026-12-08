@@ -116,6 +116,10 @@ const defaultNavItems: NavItemConfig[] = [
   { id: 'nav-chat', title: '聊天室', url: '/chat', color: '', openInNewTab: false },
   { id: 'nav-friends', title: '友链', url: '/friends', color: '', openInNewTab: false },
   { id: 'nav-about', title: '关于', url: '/about', color: '', openInNewTab: false },
+  { id: 'nav-music', title: '在线音乐', url: '/music', color: '', openInNewTab: false },
+  { id: 'nav-blog', title: 'Blog', url: '/blog', color: '', openInNewTab: false },
+  { id: 'nav-site-nav', title: '网点导航', url: '/nav', color: '', openInNewTab: false },
+  { id: 'nav-templates', title: '文档模板', url: '/templates', color: '', openInNewTab: false },
   { id: 'nav-profile', title: '个人中心', url: '/profile', color: '', openInNewTab: false },
 ];
 
