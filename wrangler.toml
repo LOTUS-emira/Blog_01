@@ -1,0 +1,26 @@
+name = "xinblog"
+compatibility_date = "2025-09-01"
+pages_build_output_dir = "../deploy"
+
+[[d1_databases]]
+binding = "DB_CONFIG"
+database_name = "xinblog-config"
+database_id = "3d08cd44-1a71-4e3d-a000-b6e34295f08d"
+
+[[d1_databases]]
+binding = "DB_USERS"
+database_name = "xinblog-users"
+database_id = "54d4ba02-d7c6-4fd9-9529-9f75e5231830"
+
+[[d1_databases]]
+binding = "DB_POSTS"
+database_name = "xinblog-posts"
+database_id = "637dc1ec-4360-4e55-a9c4-56c5679c3988"
+
+[[d1_databases]]
+binding = "DB_MEDIA"
+database_name = "xinblog-media"
+database_id = "30d7858f-51c7-4b18-8587-cbd82607f12b"
+
+[ai]
+binding = "AI"
