@@ -54,6 +54,7 @@ export function NavBar({
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const isTop = layout === 'top';
+  const drawerWidthFallback = 260;
   const navigate = useNavigate();
   const { isAuthenticated, user, logout } = useAuthStore();
   const { config } = useSiteStore();
@@ -140,12 +141,15 @@ export function NavBar({
             : 'none',
         // 透明悬浮时给文字加轻微阴影，避免压在浅色图片上看不清
         textShadow: isHeroFullscreen ? '0 1px 8px rgba(0,0,0,0.45)' : 'none',
-        transition: theme.transitions.create(['width', 'margin-left', 'transform', 'background-color', 'border-color', 'box-shadow'], {
+        transition: theme.transitions.create(['width', 'left', 'transform', 'background-color', 'border-color', 'box-shadow'], {
           easing: theme.transitions.easing.sharp,
           duration: theme.transitions.duration.enteringScreen,
         }),
-        width: !isMobile && drawerOpen && drawerWidth > 0 ? `calc(100% - ${drawerWidth}px)` : '100%',
-        marginLeft: !isMobile && drawerOpen && drawerWidth > 0 ? `${drawerWidth}px` : 0,
+        // 桌面端按侧边栏实际宽度让位；JS 宽度异常时回退到标准宽度，避免顶栏压在侧边栏下方。
+        // AppBar 自带 left:auto/right:0（双类名优先级更高），这里必须用 !important 才能覆盖。
+        width: `${!isMobile && drawerOpen ? `calc(100% - ${drawerWidth > 1 ? drawerWidth : drawerWidthFallback}px)` : '100%'} !important`,
+        left: `${!isMobile && drawerOpen ? (drawerWidth > 1 ? drawerWidth : drawerWidthFallback) : 0}px !important`,
+        right: 'auto !important',
         transform: hidden ? 'translateY(-100%)' : 'translateY(0)',
       }}
     >
@@ -279,7 +283,7 @@ export function NavBar({
               </Box>
             </Box>
           ) : (
-            <Box sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, minWidth: 0, maxWidth: { md: '82%', lg: '88%' } }}>
+            <Box sx={{ display: { xs: 'none', md: 'flex' }, flex: 1, minWidth: 0, maxWidth: { md: '82%', lg: '88%' }, pl: { md: 2, lg: 3 } }}>
               <NavLinks items={config.nav?.items || []} navTheme={navTheme} />
             </Box>
           )}

@@ -41,7 +41,7 @@ function DesktopNavLink({ item, active, navTheme }: DesktopNavLinkProps) {
 
   const baseSx = {
     position: 'relative' as const,
-    px: isGlass ? 2 : 1.5,
+    px: isGlass ? 1.75 : 1.25,
     py: isGlass ? 1 : 0.75,
     borderRadius: 1.5,
     typography: isGlass ? 'body1' : 'body2',
@@ -283,8 +283,8 @@ function DesktopNavLinks({ items, navTheme }: DesktopNavLinksProps) {
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const TAB_PADDING = 24; // 左右内边距
-    const TAB_GAP = 12; // 导航项之间的间距
+    const TAB_PADDING = 20; // 左右内边距
+    const TAB_GAP = 8; // 导航项之间的间距
     const CJK_WIDTH = 14;
     const LATIN_WIDTH = 8;
     const MORE_BUTTON_WIDTH = 80;
@@ -331,7 +331,7 @@ function DesktopNavLinks({ items, navTheme }: DesktopNavLinksProps) {
       sx={{
         display: 'flex',
         alignItems: 'center',
-        gap: 1.5,
+        gap: 1,
         width: '100%',
         minWidth: 0,
         pl: 2,
