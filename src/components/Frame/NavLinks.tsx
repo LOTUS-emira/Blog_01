@@ -41,10 +41,12 @@ function DesktopNavLink({ item, active, navTheme }: DesktopNavLinkProps) {
 
   const baseSx = {
     position: 'relative' as const,
-    px: isGlass ? 1.75 : 1.25,
+    px: isGlass ? 1.75 : 1.5,
     py: isGlass ? 1 : 0.75,
     borderRadius: 1.5,
     typography: isGlass ? 'body1' : 'body2',
+    fontSize: isGlass ? undefined : 14.5,
+    letterSpacing: '0.02em',
     fontWeight: active ? 700 : 600,
     color,
     textTransform: 'none' as const,
@@ -285,9 +287,9 @@ function DesktopNavLinks({ items, navTheme }: DesktopNavLinksProps) {
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const TAB_PADDING = 20; // 左右内边距
-    const TAB_GAP = 8; // 导航项之间的间距
-    const CJK_WIDTH = 14;
+    const TAB_PADDING = 24; // 左右内边距
+    const TAB_GAP = 6; // 导航项之间的间距
+    const CJK_WIDTH = 14.5;
     const LATIN_WIDTH = 8;
     const MORE_BUTTON_WIDTH = 80;
     const estimateWidth = (title: string) => {
@@ -333,7 +335,7 @@ function DesktopNavLinks({ items, navTheme }: DesktopNavLinksProps) {
       sx={{
         display: 'flex',
         alignItems: 'center',
-        gap: 1,
+        gap: 0.5,
         width: '100%',
         minWidth: 0,
         pl: 2,
@@ -360,6 +362,8 @@ function DesktopNavLinks({ items, navTheme }: DesktopNavLinksProps) {
               py: 0.75,
               borderRadius: 1.5,
               typography: 'body2',
+              fontSize: 14.5,
+              letterSpacing: '0.02em',
               fontWeight: 600,
               color: textColor || 'text.primary',
               textTransform: 'none' as const,
