@@ -46,21 +46,40 @@ export function TopNavTabs({ navTheme }: TopNavTabsProps) {
   const [maxVisible, setMaxVisible] = useState(items.length);
 
   // 依据容器实际可用宽度决定能放下多少个导航项，放不下的收进「更多」菜单。
-  // 相比固定数量上限，这里能充分利用桌面端的横向空间。
+  // 按标题字符数估算每个胶囊的宽度，比固定平均值更贴近真实布局，能把更多入口留在栏内。
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const AVG_TAB_WIDTH = 78; // 单个胶囊的平均宽度（含内边距与间距）
-    const MORE_BUTTON_WIDTH = 96; // 「更多」按钮及其间距占位
+    const TAB_PADDING = 16; // 左右内边距
+    const TAB_GAP = 2; // 胶囊之间的间距
+    const CJK_WIDTH = 13.5;
+    const LATIN_WIDTH = 7.5;
+    const MORE_BUTTON_WIDTH = 88; // 「更多」按钮及其间距占位
+    const estimateTabWidth = (title: string) => {
+      let textWidth = 0;
+      for (const char of title) {
+        textWidth += /[\u4e00-\u9fff]/.test(char) ? CJK_WIDTH : LATIN_WIDTH;
+      }
+      return textWidth + TAB_PADDING + TAB_GAP;
+    };
     const update = () => {
       const width = el.clientWidth;
       if (!width) return;
+      const available = width - 8; // 胶囊容器自身内边距
       const total = items.length;
-      if (Math.floor(width / AVG_TAB_WIDTH) >= total) {
+      const widths = items.map((item) => estimateTabWidth(item.title));
+      const totalWidth = widths.reduce((sum, w) => sum + w, 0);
+      if (totalWidth <= available) {
         setMaxVisible(total);
         return;
       }
-      const fit = Math.floor((width - MORE_BUTTON_WIDTH) / AVG_TAB_WIDTH);
+      let used = 0;
+      let fit = 0;
+      for (const w of widths) {
+        if (used + w + MORE_BUTTON_WIDTH > available) break;
+        used += w;
+        fit += 1;
+      }
       setMaxVisible(Math.max(1, fit));
     };
     update();
@@ -90,11 +109,11 @@ export function TopNavTabs({ navTheme }: TopNavTabsProps) {
       zIndex: 1,
       minWidth: 0,
       minHeight: 0,
-      px: 2,
-      py: 0.75,
+      px: 1,
+      py: 0.5,
       borderRadius: '999px',
       textTransform: 'none' as const,
-      typography: 'body2',
+      fontSize: 13,
       fontWeight: active ? 700 : 600,
       whiteSpace: 'nowrap' as const,
       color: itemText
@@ -147,7 +166,7 @@ export function TopNavTabs({ navTheme }: TopNavTabsProps) {
           variant="standard"
           sx={{
             minHeight: 0,
-            '& .MuiTabs-flexContainer': { gap: 0.5 },
+            '& .MuiTabs-flexContainer': { gap: 0.25 },
             // 滑动指示器：铺满单个胶囊，随选中项平滑移动
             '& .MuiTabs-indicator': {
               zIndex: 0,
@@ -192,8 +211,8 @@ export function TopNavTabs({ navTheme }: TopNavTabsProps) {
               display: 'flex',
               alignItems: 'center',
               gap: 0.25,
-              px: 1.5,
-              py: 1,
+              px: 1.25,
+              py: 0.75,
               borderRadius: '999px',
               typography: 'body2',
               fontWeight: 600,

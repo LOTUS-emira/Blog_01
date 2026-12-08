@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Box, ButtonBase, IconButton, Menu, MenuItem, Tooltip, alpha, useTheme, useMediaQuery } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import { Link, useLocation } from 'react-router-dom';
@@ -255,47 +255,85 @@ export function NavLinks({ items, forceMobile, navTheme }: NavLinksProps) {
   const displayItems = (items.length > 0 ? items : fallbackItems).filter(
     (item) => (messageWallEnabled || item.url !== '/message-wall') && (chatEnabled || item.url !== '/chat')
   );
-  const isLg = useMediaQuery(theme.breakpoints.up('lg'));
 
   if (forceMobile || isMobile) {
     return <MobileNavMenu items={displayItems} navTheme={navTheme} />;
   }
-  const maxVisible = isLg ? 5 : 3;
-  const visibleItems = displayItems.slice(0, maxVisible);
-  const moreItems = displayItems.slice(maxVisible);
 
-  return (
-    <DesktopNavLinks
-      visibleItems={visibleItems}
-      moreItems={moreItems}
-      navTheme={navTheme}
-    />
-  );
+  return <DesktopNavLinks items={displayItems} navTheme={navTheme} />;
 }
 
 interface DesktopNavLinksProps {
-  visibleItems: NavItemConfig[];
-  moreItems: NavItemConfig[];
+  items: NavItemConfig[];
   navTheme?: NavThemeConfig;
 }
 
-function DesktopNavLinks({ visibleItems, moreItems, navTheme }: DesktopNavLinksProps) {
+function DesktopNavLinks({ items, navTheme }: DesktopNavLinksProps) {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const location = useLocation();
   const theme = useTheme();
   const textColor = navTheme?.textColor;
   const activeColor = navTheme?.activeColor || theme.palette.primary.main;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [maxVisible, setMaxVisible] = useState(items.length);
+
+  // 按容器实际宽度决定能放下多少项，放不下的收进「更多」，
+  // 避免固定数量导致常规桌面宽度下也把入口藏进菜单。
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const TAB_PADDING = 24; // 左右内边距
+    const TAB_GAP = 12; // 导航项之间的间距
+    const CJK_WIDTH = 14;
+    const LATIN_WIDTH = 8;
+    const MORE_BUTTON_WIDTH = 80;
+    const estimateWidth = (title: string) => {
+      let textWidth = 0;
+      for (const char of title) {
+        textWidth += /[\u4e00-\u9fff]/.test(char) ? CJK_WIDTH : LATIN_WIDTH;
+      }
+      return textWidth + TAB_PADDING + TAB_GAP;
+    };
+    const update = () => {
+      const width = el.clientWidth;
+      if (!width) return;
+      const widths = items.map((item) => estimateWidth(item.title));
+      const totalWidth = widths.reduce((sum, w) => sum + w, 0);
+      if (totalWidth <= width) {
+        setMaxVisible(items.length);
+        return;
+      }
+      let used = 0;
+      let fit = 0;
+      for (const w of widths) {
+        if (used + w + MORE_BUTTON_WIDTH > width) break;
+        used += w;
+        fit += 1;
+      }
+      setMaxVisible(Math.max(1, fit));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [items]);
+
+  const visibleItems = items.slice(0, maxVisible);
+  const moreItems = items.slice(maxVisible);
 
   const handleOpen = (e: React.MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
   const handleClose = () => setAnchorEl(null);
 
   return (
     <Box
+      ref={containerRef}
       sx={{
         display: 'flex',
         alignItems: 'center',
         gap: 1.5,
+        width: '100%',
+        minWidth: 0,
         pl: 2,
         mr: 'auto',
         overflowX: 'auto',

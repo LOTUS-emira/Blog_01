@@ -182,7 +182,7 @@ export function NavBar({
           )}
         </Box>
 
-        {isMobile ? (
+        {isMobile && (
           <Box
             component="form"
             onSubmit={handleSearchSubmit}
@@ -246,15 +246,6 @@ export function NavBar({
               }}
             />
           </Box>
-        ) : (
-          <Box
-            sx={{
-              flex: 'none',
-              width: { md: 240, lg: 280 },
-              mx: { md: 2, lg: 3 },
-              visibility: 'hidden',
-            }}
-          />
         )}
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: { xs: `${spacing.navGap.mobile}px`, md: `${spacing.navGap.desktop}px` }, flex: 1, minWidth: 0 }}>
           {isTop ? (
