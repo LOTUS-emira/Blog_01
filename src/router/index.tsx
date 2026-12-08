@@ -33,6 +33,7 @@ const AdminAi = lazy(() => import('@/pages/admin/Ai').then((m) => ({ default: m.
 const AdminMessageWall = lazy(() => import('@/pages/admin/MessageWall').then((m) => ({ default: m.AdminMessageWall })));
 const AdminChat = lazy(() => import('@/pages/admin/Chat').then((m) => ({ default: m.AdminChat })));
 const AdminThemeSettings = lazy(() => import('@/pages/admin/ThemeSettings').then((m) => ({ default: m.AdminThemeSettings })));
+const AdminSiteNav = lazy(() => import('@/pages/admin/SiteNavSettings').then((m) => ({ default: m.AdminSiteNav })));
 const TermsEditor = lazy(() => import('@/pages/admin/TermsEditor').then((m) => ({ default: m.TermsEditor })));
 const Friends = lazy(() => import('@/pages/Friends').then((m) => ({ default: m.Friends })));
 const Terms = lazy(() => import('@/pages/Terms').then((m) => ({ default: m.Terms })));
@@ -217,6 +218,7 @@ export const router = createBrowserRouter([
       { path: 'friends', element: <SuspensePage><AdminFriends /></SuspensePage> },
       { path: 'ai', element: <SuspensePage><RequireSuper><AdminAi /></RequireSuper></SuspensePage> },
       { path: 'themes', element: <SuspensePage><RequireSuper><AdminThemeSettings /></RequireSuper></SuspensePage> },
+      { path: 'site-nav', element: <SuspensePage><RequireSuper><AdminSiteNav /></RequireSuper></SuspensePage> },
       { path: 'terms', element: <SuspensePage><RequireSuper><TermsEditor /></RequireSuper></SuspensePage> },
       { path: 'users', element: <SuspensePage><RequireSuper><AdminSettings /></RequireSuper></SuspensePage> },
       { path: '*', element: <Navigate to="/admin" replace /> },

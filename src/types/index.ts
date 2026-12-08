@@ -278,6 +278,7 @@ export interface SiteConfig {
   postDetailTheme?: PostDetailThemeConfig;
   chatBubbleTheme?: ChatBubbleThemeConfig;
   nav?: NavConfig;
+  siteNav?: SiteNavConfig;
   termsAgreement?: string;
   termsPrivacy?: string;
   spacing?: SpacingConfig;
@@ -346,6 +347,22 @@ export interface NavConfig {
   layout?: 'sidebar' | 'top';
   items: NavItemConfig[];
   theme?: NavThemeConfig;
+}
+
+/** 网站导航页的单个站点 */
+export interface SiteNavLink {
+  id: string;
+  title: string;
+  url: string;
+  description?: string;
+  category?: string;
+}
+
+/** 网站导航页配置（仅站主可在后台编辑） */
+export interface SiteNavConfig {
+  title?: string;
+  subtitle?: string;
+  links: SiteNavLink[];
 }
 
 export interface SiteThemeConfig {

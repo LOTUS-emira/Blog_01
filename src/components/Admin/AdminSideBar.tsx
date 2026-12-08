@@ -39,6 +39,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/stores/authStore';
 import { isSuperAdmin } from '@/utils/permission';
+import { TravelExplore } from '@mui/icons-material';
 import { Logo } from '@/components/Common/Logo';
 import { LogoutConfirmDialog } from '@/components/Common/LogoutConfirmDialog';
 
@@ -67,6 +68,7 @@ const adminNavItems: NavItem[] = [
   { title: '看板娘', path: '/admin/live2d', icon: <SmartToy fontSize="small" />, superOnly: true },
   { title: '音乐播放器', path: '/admin/music', icon: <MusicNote fontSize="small" />, superOnly: true },
   { title: '主题设置', path: '/admin/themes', icon: <Style fontSize="small" />, superOnly: true },
+  { title: '网站导航', path: '/admin/site-nav', icon: <TravelExplore fontSize="small" />, superOnly: true },
   { title: '协议管理', path: '/admin/terms', icon: <Description fontSize="small" />, superOnly: true },
   { title: '高级设置', path: '/admin/advanced', icon: <Settings fontSize="small" />, superOnly: true },
   { title: '用户管理', path: '/admin/users', icon: <Group fontSize="small" />, superOnly: true },
