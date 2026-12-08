@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS system (
 );
 
 INSERT OR IGNORE INTO settings (key, value, updated_at) VALUES
-('site', '{"title":"我的个人博客","subtitle":"在时光中相遇，传递温暖话语","author":"星语","siteName":"XinBlog","shareDescription":"一个记录生活、设计与技术感悟的个人博客","themeColor":"#5b7cfa","language":"zh-CN","postLayout":"grid","footerText":"在时光中相遇，传递温暖话语","paginationMode":"load-more","pageSize":9,"theme":{"presetId":"default","useCustomColors":false,"customColors":{"primary":"#5b7cfa","primaryLight":"#8aa4ff","primaryDark":"#3d5bd9","secondary":"#ff8fb1","secondaryLight":"#ffc1d6","secondaryDark":"#c75b82"},"borderRadius":16},"cardTheme":{"variant":"default","layout":"clean","showExcerpt":true,"showTags":true,"showMeta":true},"sceneTheme":{"variant":"default"}}', datetime('now'));
+('site', '{"title":"我的个人博客","subtitle":"在时光中相遇，传递温暖话语","author":"星语","siteName":"XinBlog","shareDescription":"一个记录生活、设计与技术感悟的个人博客","themeColor":"#5b7cfa","language":"zh-CN","postLayout":"grid","footerText":"One day you will leave this world behind, so live a life you will remember！","paginationMode":"load-more","pageSize":9,"theme":{"presetId":"default","useCustomColors":false,"customColors":{"primary":"#5b7cfa","primaryLight":"#8aa4ff","primaryDark":"#3d5bd9","secondary":"#ff8fb1","secondaryLight":"#ffc1d6","secondaryDark":"#c75b82"},"borderRadius":16},"cardTheme":{"variant":"default","layout":"clean","showExcerpt":true,"showTags":true,"showMeta":true},"sceneTheme":{"variant":"default"}}', datetime('now'));
 
 INSERT OR IGNORE INTO settings (key, value, updated_at) VALUES
 ('hero', '{"enabled":true,"title":"我的个人博客","subtitle":"在时光中相遇，传递温暖话语","badge":"欢迎来访"}', datetime('now'));
