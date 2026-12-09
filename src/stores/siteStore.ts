@@ -49,6 +49,7 @@ const DEFAULT_MUSIC_CONFIG: MusicPlayerConfig = {
   enabled: false,
   apiUrl: 'https://api.xfyun.club',
   playlistId: '',
+  customSongs: [],
   volume: 0.8,
   playMode: 'list',
   autoplay: true,
@@ -199,6 +200,9 @@ function normalizeMusicConfig(music: SiteConfig['music']): MusicPlayerConfig {
     enabled: !!music.enabled,
     apiUrl: typeof music.apiUrl === 'string' && music.apiUrl.trim() ? music.apiUrl.trim() : DEFAULT_MUSIC_CONFIG.apiUrl,
     playlistId: typeof music.playlistId === 'string' ? music.playlistId.trim() : '',
+    customSongs: Array.isArray(music.customSongs)
+      ? music.customSongs.map((id) => String(id).trim()).filter((id) => /^\d+$/.test(id))
+      : [],
     volume: typeof music.volume === 'number' && music.volume >= 0 && music.volume <= 1 ? music.volume : DEFAULT_MUSIC_CONFIG.volume,
     playMode: music.playMode === 'list' || music.playMode === 'single' || music.playMode === 'random'
       ? music.playMode

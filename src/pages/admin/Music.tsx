@@ -12,6 +12,7 @@ import {
 import { useTheme } from '@mui/material/styles';
 import { useMusicEditor, tabList } from './music/useMusicEditor';
 import { MusicBasicPanel } from './music/MusicBasicPanel';
+import { MusicCustomPanel } from './music/MusicCustomPanel';
 import { MusicPreviewPanel } from './music/MusicPreviewPanel';
 import { FloatingSaveButton } from '@/components/Common/FloatingSaveButton';
 
@@ -130,6 +131,7 @@ export function AdminMusic() {
         <Fade in timeout={300} key={editor.tab}>
           <Box>
             {editor.tab === 'basic' && <MusicBasicPanel editor={editor} />}
+            {editor.tab === 'custom' && <MusicCustomPanel editor={editor} />}
             {editor.tab === 'preview' && <MusicPreviewPanel editor={editor} />}
           </Box>
         </Fade>

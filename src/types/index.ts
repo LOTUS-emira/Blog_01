@@ -183,6 +183,8 @@ export interface MusicPlayerConfig {
   apiUrl: string;
   /** 网易云歌单 ID */
   playlistId: string;
+  /** 自定义单曲：网易云歌曲 ID 列表，与歌单合并播放（排在歌单前面，无需 R2） */
+  customSongs?: string[];
   /** 默认音量 0-1 */
   volume: number;
   /** 播放模式：列表循环 / 单曲循环 / 随机 */
